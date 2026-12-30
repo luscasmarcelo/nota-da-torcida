@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Nota da Torcida</title>
+<meta name="claude:search" content="App de celular para torcedores darem nota de 0 a 10 aos jogadores depois do jogo, escolherem o melhor e o pior em campo e gerarem um card para postar nas redes. Tela branca e preta com uma camisa de faixa diagonal e teclado de notas. Tem espaço de oferecimento para patrocinador. Avaliação de jogadores, player ratings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/fontawesome.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/brands.min.css">
+<style>
+:root{color-scheme:light;--k:#0b0b0b;--w:#fff;--r:#d3121f;--g:#5c5c5c;--l:#d9d9d9;--d:"Saira Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--w);color:var(--k);font:16px/1.45 Saira,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1,h2{font-family:var(--d);font-weight:800;line-height:1.05}
+button,input,textarea,a.b{font:inherit;color:inherit;border-radius:6px}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+[hidden]{display:none!important}
+#app{min-height:100%;display:flex;flex-direction:column}
+.b{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 18px;background:var(--k);color:var(--w);font-weight:600;text-decoration:none;width:100%}
+.b.red{background:var(--r)}.b.line{background:var(--w);color:var(--k);box-shadow:inset 0 0 0 2px var(--k)}.b:disabled{background:var(--l);color:var(--g)}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:20px 16px 32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div id="app">
+<style>
+#s0{position:relative;flex:1;min-height:100vh;min-height:100dvh;overflow:hidden;background:var(--k);color:var(--w);display:grid;grid-template-rows:auto 1fr auto;justify-items:center;padding:clamp(36px,9vh,88px) 24px clamp(28px,6vh,56px);text-align:center}
+#s0::before{content:"";position:absolute;left:50%;top:50%;width:250vmax;height:clamp(96px,17vh,150px);background:var(--w);transform:translate(-50%,-50%) rotate(-35deg)}
+#s0>*{position:relative;text-transform:uppercase}#s0 h1{font-size:clamp(36px,12.4vw,60px);white-space:nowrap}
+#cruz{align-self:center;width:min(52vw,30vh,260px);height:auto;fill:var(--r);stroke:var(--w);stroke-width:14;paint-order:stroke;stroke-linejoin:round}
+#s0 .b{max-width:420px;min-height:60px;font-size:20px}
+</style>
+<main id="s0">
+<h1>Nota da torcida</h1>
+<svg id="cruz" viewBox="0 0 200 200" role="img" aria-label="Cruz de Malta"><path d="M91 91Q87 47 56 10H144Q113 47 109 91Q153 87 190 56V144Q153 113 109 109Q113 153 144 190H56Q87 153 91 109Q47 113 10 144V56Q47 87 91 91Z"/></svg>
+<button class="b red" id="go">Dar notas</button>
+</main>
+
+<style>
+header{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-bottom:2px solid var(--k)}
+header div{flex:1}header h1{font-size:22px}#champ{color:var(--g)}#game{font-weight:600}header p{font-size:14px;line-height:1.25}
+header button{min-height:44px;padding:0 12px;font-weight:600;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+</style>
+<header id="top" hidden><div><h1>Nota da Torcida</h1><p id="game">Buscando o último jogo...</p><p id="champ"></p></div><button id="cfgBtn" hidden>Editar jogo</button></header>
+
+<style>
+#s1{flex:1;display:grid;grid-template-rows:minmax(0,1fr) auto}
+#field{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 16px;text-align:center;overflow:hidden}
+#shirt{width:min(62vw,30vh,340px);height:auto;display:block}
+#num{font:800 92px var(--d);fill:var(--r);stroke:#fff;stroke-width:9px;paint-order:stroke;text-anchor:middle}
+#name{font-size:clamp(32px,10vw,52px)}#pos{color:var(--g)}
+.pop{animation:pop .25s}@keyframes pop{from{transform:scale(.93)}}
+#pad{background:var(--k);color:var(--w);padding:12px 12px 16px}
+#dots{display:flex;gap:4px;margin-bottom:10px}
+#dots button{flex:1;height:44px;padding:18px 0}#dots i{display:block;height:8px;background:#4a4a4a;border-radius:2px}
+#dots .ok i{background:var(--w)}#dots .on i{background:var(--r)}
+#keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#keys button{height:clamp(46px,7.6vh,68px);background:#262626;font:800 30px var(--d)}
+#keys button.sel{background:var(--r)}#keys button:active{background:var(--w);color:var(--k)}#keys .none{font:600 15px Saira,sans-serif}
+#nav{display:flex;justify-content:space-between;margin-top:8px}#nav button{min-height:44px;padding:0 8px;font-weight:600}#nav button:disabled{color:#777}
+@media(min-width:800px){#s1{grid-template:minmax(0,1fr)/1fr 1fr}#pad{display:flex;flex-direction:column;justify-content:center;padding:5vw}#keys button{height:84px}}
+</style>
+<main id="s1" hidden>
+<section id="field" aria-live="polite">
+<svg id="shirt" viewBox="0 0 200 200" aria-hidden="true"><clipPath id="c"><use href="#body"/></clipPath><path id="body" style="fill:inherit"/><g clip-path="url(#c)"><path id="sash" fill="#fff"/><path d="M155 84L165 98V200H155Z" fill="#000" opacity=".35"/></g><use href="#body" style="fill:none;stroke:#0b0b0b;stroke-width:3"/><text id="num" x="100" y="138"></text></svg>
+<h2 id="name"></h2><p id="pos"></p></section>
+<section id="pad" aria-label="Escolha a nota"><div id="dots"></div><div id="keys"></div>
+<div id="nav"><button id="prev">Voltar</button><button id="next">Pular</button></div></section>
+</main>
+
+<style>
+#s2 h2{font-size:34px;margin-bottom:12px}#s2 section+section{margin-top:32px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;text-align:left;line-height:1.15;box-shadow:inset 0 0 0 1px #aaa}
+.pick b{font:800 24px var(--d)}.pick button:disabled{opacity:.35}
+#best .sel{background:var(--k);color:#fff}#worst .sel{background:var(--r);color:#fff}
+.bar{position:sticky;bottom:0;background:var(--w);padding:12px 0;margin-top:20px;display:flex;gap:8px}.bar .line{flex:0 0 38%}
+</style>
+<main id="s2" class="wrap" hidden>
+<section><h2>Quem foi o melhor em campo?</h2><div class="pick" id="best"></div></section>
+<section id="worstS"><h2>E o pior?</h2><div class="pick" id="worst"></div></section>
+<div class="bar"><button class="b line" id="toS1">Rever notas</button><button class="b red" id="toS3">Gerar meu card</button></div>
+</main>
+
+<style>
+#s3{display:grid;gap:14px}#s3 h2{font-size:34px}#by{margin-top:4px}
+#card{width:100%;display:block;border-radius:6px}#card.story{width:72%;margin:0 auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;box-shadow:inset 0 0 0 2px var(--k);border-radius:6px;overflow:hidden}
+.seg button{min-height:46px;font-weight:600;border-radius:0}.seg .sel{background:var(--k);color:#fff}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}
+input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8a8a8a;background:#fff;font-weight:400;font-size:16px}
+.hint{font-size:14px;color:var(--g)}
+</style>
+<main id="s3" class="wrap" hidden>
+<div><h2>Seu card está pronto</h2><p id="by">Criado por <i class="fa-brands fa-x-twitter" role="img" aria-label="X"></i> @VascainoOficial</p></div>
+<div class="seg"><button id="fPost">Formato X</button><button id="fStory">Formato Story</button></div>
+<img id="card" alt="Card com as suas notas">
+<button class="b red" id="save">Salvar meu card</button>
+<p class="hint">Para salvar na galeria, segure o dedo na imagem.</p>
+<button class="b" id="copy">Copiar legenda</button>
+<a class="b line" id="x" target="_blank" rel="noopener">Abrir o X com a legenda</a>
+<p class="hint">O X não recebe a imagem pelo link: salve o card e anexe no post.</p>
+<button class="b line" id="again">Mudar notas ou escolhas</button>
+</main>
+
+<style>
+#cfg{position:fixed;inset:0;background:#fff;overflow:auto;z-index:5}#cfg .wrap{display:grid;gap:14px}#cfg h2{font-size:34px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#logoP{max-height:60px;max-width:200px}
+</style>
+<div id="cfg" role="dialog" aria-modal="true" aria-label="Editar jogo e patrocinador" hidden><div class="wrap">
+<p class="hint">Só você vê esta tela, e as mudanças valem apenas neste aparelho. Use para testar outro jogo ou mostrar o card a um patrocinador.</p><h2>Patrocinador</h2><p class="hint">Aparece na faixa de baixo do card. Deixe o nome vazio para tirar a faixa.</p>
+<label>Nome da empresa<input id="sponsor" maxlength="32"></label>
+<label>Logo (opcional, substitui o nome)<input id="logo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<img id="logoP" alt="Logo do patrocinador" hidden><button class="b line" id="logoX" hidden>Remover logo</button>
+<h2>Jogo</h2>
+<div class="two"><label>Mandante<input id="home" maxlength="18"></label><label>Visitante<input id="away" maxlength="18"></label>
+<label>Gols mandante<input id="hg" inputmode="numeric" maxlength="2"></label><label>Gols visitante<input id="ag" inputmode="numeric" maxlength="2"></label></div>
+<label>Competição e data<input id="comp" maxlength="44"></label>
+<label>Quem recebe nota<textarea id="squad" rows="13"></textarea></label>
+<p class="hint">Um por linha, no formato Nome, Posição. Inclua quem entrou no segundo tempo. Mudar a lista apaga as notas já dadas.</p>
+<button class="b red" id="cfgOk">Salvar e voltar</button><button class="b line" id="reset">Zerar as notas</button>
+</div></div>
+</div>
+<script type="module">{
+const $=i=>document.getElementById(i),
+BODY='M70 20Q100 44 130 20L165 34L195 80L165 98L155 84V184Q100 194 45 184V84L35 98L5 80L35 34Z',
+SASH='M128 10L172 30L62 200L10 200Z',KEY='nota-torcida-1',
+FIELDS=['sponsor','home','away','hg','ag','comp'];
+$('body').setAttribute('d',BODY);$('sash').setAttribute('d',SASH);
+// Jogo aberto para votação: trocar gid a cada partida zera as notas de todos
+const GAME={gid:'2026-12-02-vitoria-b',home:'Vasco',away:'Vitória',hg:'3',ag:'0',comp:'Brasileirão 2026, 2 de dezembro',
+ sponsor:'Sua marca aqui',page:'@VascainoOficial',site:'notadatorcida.com.br',
+ squad:`Léo Jardim, Goleiro
+Puma Rodríguez, Lateral-direito
+Gabriel Pereira, Zagueiro
+Robert Renan, Zagueiro
+Cuiabano, Lateral-esquerdo
+Lescano, Meio-campo
+Santiago Sosa, Volante
+Thiago Mendes, Meio-campo
+Marino Hinestroza, Ponta-direita
+Bruno Duarte, Atacante
+Brenner, Ponta-esquerda
+Loide Augusto, Entrou no 2º tempo
+Saldivia, Entrou no 2º tempo
+Andrey Fernandes, Entrou no 2º tempo
+Paulo Henrique, Entrou no 2º tempo
+Matheus Carvalho, Entrou no 2º tempo
+Pedro Emanuel, Técnico`};
+let S={step:0,i:0,n:{},best:null,worst:null,fmt:'post',logo:'',
+ gid:GAME.gid,...GAME};
+let began=false,busy=false,seq=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P=()=>S.squad.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,18).map(l=>{const k=l.lastIndexOf(',');return k<0?{n:l,p:''}:{n:l.slice(0,k).trim(),p:l.slice(k+1).trim()}});
+const coach=p=>/t[eé]cnic/i.test(p.p);
+const show=v=>v==null||v==='-'?'–':String(v);
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const title=()=>`${S.home} ${S.hg} x ${S.ag} ${S.away}`;
+
+function draw(){
+ if(S.step===1&&!Object.keys(S.n).length&&!began)S.step=0;
+ store();$('game').textContent=title();$('champ').textContent=S.comp;
+ for(const n of[0,1,2,3])$('s'+n).hidden=S.step!==n;$('top').hidden=!S.step;
+ if(S.step===1)rate();else if(S.step===2)picks();else card();
+}
+function go(n){began=true;S.step=n;draw();scrollTo(0,0)}
+function rate(){
+ const a=P();if(!a.length){openCfg();return}
+ S.i=Math.min(S.i,a.length-1);const p=a[S.i],v=S.n[S.i];
+ $('name').textContent=p.n;$('pos').textContent=p.p;$('num').textContent=v==null?'':show(v);
+ $('dots').innerHTML=a.map((q,i)=>`<button data-i="${i}" aria-label="${esc(q.n)}" class="${i===S.i?'on':S.n[i]!=null?'ok':''}"><i></i></button>`).join('');
+ $('keys').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,'-'].map(k=>`<button data-k="${k}" class="${k==='-'?'none':''}${v===k?' sel':''}">${k==='-'?'Sem nota':k}</button>`).join('');
+ $('prev').disabled=!S.i;$('next').textContent=S.i===a.length-1?'Continuar':v==null?'Pular':'Próximo';
+}
+function fwd(){const a=P();if(S.n[S.i]==null)S.n[S.i]='-';if(S.i<a.length-1){S.i++;draw()}else go(2)}
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;
+ S.n[S.i]=b.dataset.k==='-'?'-':+b.dataset.k;rate();store();
+ $('shirt').classList.remove('pop');void $('shirt').getBoundingClientRect();$('shirt').classList.add('pop');
+ busy=true;setTimeout(()=>{busy=false;fwd()},380)};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){S.i=+b.dataset.i;draw()}};
+$('prev').onclick=()=>{if(!busy){S.i--;draw()}};$('next').onclick=()=>{if(!busy)fwd()};
+
+function picks(){
+ const a=P().map((p,i)=>({...p,i,v:S.n[i]})).filter(p=>!coach(p)),val=p=>typeof p.v==='number'?p.v:null;
+ const list=(id,key,other,dir)=>{$(id).innerHTML=[...a].sort((x,y)=>val(x)==null?1:val(y)==null?-1:dir*(val(x)-val(y))).map(p=>`<button data-i="${p.i}" aria-pressed="${S[key]===p.i}" class="${S[key]===p.i?'sel':''}" ${S[other]===p.i?'disabled':''}><span>${esc(p.n)}</span><b>${show(p.v)}</b></button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S[key]=+b.dataset.i;draw();if(key==='best'&&S.worst==null)$('worstS').scrollIntoView({block:'start'})}};
+ list('best','best','worst',-1);list('worst','worst','best',1);
+ $('toS3').disabled=S.best==null||S.worst==null;
+}
+$('go').onclick=()=>go(1);
+$('toS1').onclick=()=>{S.i=0;go(1)};$('toS3').onclick=()=>go(3);$('again').onclick=()=>go(2);
+
+const pic=src=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src});
+async function paint(){
+ const D='"Saira Condensed","Arial Narrow",sans-serif',T='Saira,system-ui,sans-serif';
+ try{await Promise.all(['800 40px "Saira Condensed"','600 40px "Saira Condensed"','600 30px Saira','400 30px Saira'].map(f=>document.fonts.load(f,'Áã9')))}catch{}
+ const story=S.fmt==='story',W=1080,H=story?1920:1350,m=64,c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d'),a=P(),logo=S.logo?await pic(S.logo):null,has=logo||S.sponsor.trim();
+ const t=(s,px,py,size,col,{f=D,w=800,al='left',max=900}={})=>{x.textAlign=al;x.fillStyle=col;x.textBaseline='alphabetic';let z=size;do x.font=`${w} ${z}px ${f}`;while(x.measureText(s).width>max&&(z-=2)>14);x.fillText(s,px,py)};
+ x.fillStyle='#0b0b0b';x.fillRect(0,0,W,H);
+ const top=story?210:0,hd=top+330;x.fillStyle='#fff';x.fillRect(0,0,W,hd);
+ t('Minhas notas',m,top+102,88,'#0b0b0b',{max:620});t(title(),m,top+170,58,'#d3121f',{max:620});
+ t(S.comp,m,top+216,30,'#5c5c5c',{f:T,w:400,max:620});
+ if(GAME.page){const y=top+262,c1='Criado por ';t(c1,m,y,30,'#0b0b0b',{f:T,w:600});let X=m+x.measureText(c1).width;
+  try{const f='400 28px "Font Awesome 6 Brands"',g='\ue61b';if((await document.fonts.load(f,g)).length){x.font=f;x.fillText(g,X,y);X+=x.measureText(g).width+8}}catch{}
+  t(GAME.page,X,y,30,'#0b0b0b',{f:T,w:600,max:m+620-X})}
+ if(GAME.site)t('Jogue em '+GAME.site,m,top+304,30,'#d3121f',{f:T,w:600,max:620});
+ const g=a.map((p,i)=>coach(p)?null:S.n[i]).filter(v=>typeof v==='number'),avg=g.length?(g.reduce((s,v)=>s+v,0)/g.length).toFixed(1).replace('.',','):'–';
+ x.save();x.translate(726,top+18);x.scale(1.45,1.45);const b=new Path2D(BODY);x.fillStyle='#0b0b0b';x.fill(b);x.clip(b);x.fillStyle='#fff';x.fill(new Path2D(SASH));x.strokeStyle="#0b0b0b";x.lineWidth=5;x.stroke(b);x.restore();
+ x.font=`800 124px ${D}`;x.textAlign='center';x.lineWidth=18;x.lineJoin='round';x.strokeStyle='#fff';x.strokeText(avg,871,top+206);x.fillStyle='#d3121f';x.fillText(avg,871,top+206);
+ t('média do time',871,top+320,26,'#0b0b0b',{f:T,w:600,al:'center'});
+ const sp=has?(story?150:124):0,end=story?H-230:H,bw=story?190:144,bwY=end-sp-bw;
+ {
+  // linhas do campo: a lista vai da direita para a esquerda dentro de cada setor
+  const rows=[[],[],[],[]],bench=[];a.forEach((p,i)=>{const q={...p,i};if(coach(p)||/entrou|reserva/i.test(p.p))bench.push(q);else rows[/gol/i.test(p.p)?0:/lateral|zagueir/i.test(p.p)?1:/atac|ponta|centroav/i.test(p.p)?3:2].unshift(q)});
+  const tint=i=>i===S.best?'#f5c542':i===S.worst?'#d3121f':'#fff',n2=Math.ceil(bench.length/2),bh=bench.length?66+n2*(story?52:46)+14:0,F=hd,G=bwY-bh-hd,cx=W/2;
+  x.save();x.beginPath();x.rect(0,F,W,G);x.clip();
+  for(let k=0;k<8;k++){x.fillStyle=k%2?'#17663a':'#1c7343';x.fillRect(0,F+k*G/8,W,G/8+1)}
+  x.strokeStyle='#5fa57e';x.lineWidth=3;x.strokeRect(24,F-40,W-48,G+24);x.beginPath();x.moveTo(24,F+G*.36);x.lineTo(W-24,F+G*.36);x.stroke();x.beginPath();x.arc(cx,F+G*.36,96,0,7);x.stroke();
+  x.strokeRect(cx-250,F+G-16-G*.23,500,G*.23);x.beginPath();x.arc(cx,F+G-16-G*.23,64,Math.PI,0);x.stroke();x.restore();
+  const used=[3,2,1,0].filter(k=>rows[k].length),h=(G-34)/Math.max(used.length,1),k=Math.min(.56,(h-44)/182),sh=new Path2D(BODY);
+  used.forEach((id,ri)=>{const R=rows[id],w=(W-40)/R.length;R.forEach((p,c)=>{const X=20+w*(c+.5),Y=F+6+h*ri+(h-182*k-38)/2,col=tint(p.i);
+   x.save();x.translate(X-100*k,Y-14*k);x.scale(k,k);x.fillStyle=col;x.fill(sh);x.strokeStyle='#0b0b0b';x.lineWidth=5;x.stroke(sh);x.restore();
+   t(show(S.n[p.i]),X,Y+118*k,92*k,p.i===S.worst?'#fff':'#0b0b0b',{al:'center',max:104*k});
+   t(p.n,X,Y+182*k+32,33,'#fff',{al:'center',w:600,max:w-16})})});
+  if(bh){const Y=F+G;x.fillStyle='#0b0b0b';x.fillRect(0,Y,W,bh);t('Entraram durante o jogo',m,Y+44,28,'#a8a8a8',{f:T,w:600});
+   const cw=(W-2*m-48)/2,lh=story?52:46;bench.forEach((p,c)=>{const col=c<n2?0:1,X=m+col*(cw+48),b=Y+66+lh*(c%n2)+lh*.72;if(c%n2){x.fillStyle='#333';x.fillRect(X,Y+66+lh*(c%n2),cw,2)}
+    t(p.n+(coach(p)?' (técnico)':''),X,b,34,'#fff',{w:600,max:cw-70});t(show(S.n[p.i]),X+cw,b,40,p.i===S.best?'#f5c542':p.i===S.worst?'#ff5560':'#fff',{al:'right'})})}
+ }
+ [['Melhor em campo',S.best,'#fff','#0b0b0b'],['Pior em campo',S.worst,'#d3121f','#fff']].forEach(([l,i,bg,fg],k)=>{const X=k*W/2,p=a[i]||{n:'–'};x.fillStyle=bg;x.fillRect(X,bwY,W/2,bw);
+  const cy=bwY+bw/2;t(l,X+m*(k?.6:1),cy-26,30,fg,{f:T,w:600,max:330});t(p.n,X+m*(k?.6:1),cy+42,62,fg,{max:330});t(show(S.n[i]),X+W/2-(k?m:36),cy+42,112,fg,{al:'right',max:120})});
+ if(has){const y=end-sp,cy=y+sp/2;x.fillStyle='#0b0b0b';x.fillRect(0,y,W,sp);
+  if(logo){t('Oferecimento',m,cy+11,32,'#c9c9c9',{f:T,w:400});const k=Math.min(480/logo.width,(sp-44)/logo.height),w=logo.width*k,h=logo.height*k;x.fillStyle='#fff';x.fillRect(W-m-w-28,cy-h/2-10,w+28,h+20);x.drawImage(logo,W-m-w-14,cy-h/2,w,h)}
+  else{t('Oferecimento',m,cy+11,32,'#c9c9c9',{f:T,w:400});t(S.sponsor.trim(),W-m,cy+20,60,'#fff',{al:'right',max:680})}}
+ return c;
+}
+const cap=()=>{const a=P(),f=i=>a[i]?`${a[i].n} (${show(S.n[i])})`:'–';return`Minhas notas para ${title()}\n\nMelhor em campo: ${f(S.best)}\nPior em campo: ${f(S.worst)}\n\nConcorda? Dê a sua nota.${S.sponsor.trim()&&S.sponsor!=='Sua marca aqui'?`\n\nOferecimento: ${S.sponsor.trim()}`:''}`};
+let cv=null;
+async function card(){
+ const q=++seq;$('fPost').className=S.fmt==='post'?'sel':'';$('fStory').className=S.fmt==='story'?'sel':'';
+ $('x').href='https://x.com/intent/post?text='+encodeURIComponent(cap());
+ const c=await paint();if(q!==seq)return;cv=c;$('card').className=S.fmt;$('card').src=c.toDataURL('image/png');
+}
+$('fPost').onclick=()=>{S.fmt='post';draw()};$('fStory').onclick=()=>{S.fmt='story';draw()};
+const flash=(b,s)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=s;setTimeout(()=>b.textContent=o,2200)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cap());flash($('copy'),'Legenda copiada')}catch{flash($('copy'),'Não deu para copiar')}};
+$('save').onclick=()=>cv&&cv.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=`nota-da-torcida-${S.fmt}.png`;l.click();setTimeout(()=>URL.revokeObjectURL(u),9000)},'image/png');
+
+function logoUI(){$('logoP').hidden=$('logoX').hidden=!S.logo;if(S.logo)$('logoP').src=S.logo}
+function openCfg(){for(const f of FIELDS)$(f).value=S[f];$('squad').value=S.squad;logoUI();$('cfg').hidden=false;$('sponsor').focus({preventScroll:true})}
+function clear(){S.n={};S.best=S.worst=null;S.i=0;S.step=1}
+$('cfgBtn').onclick=openCfg;
+for(const f of FIELDS)$(f).oninput=e=>{S[f]=e.target.value;store()};
+$('squad').onchange=e=>{if(e.target.value.trim()!==S.squad.trim()){S.squad=e.target.value;clear();store()}};
+$('cfgOk').onclick=()=>{if(!P().length){$('squad').focus();return}$('cfg').hidden=true;draw()};
+$('reset').onclick=()=>{clear();$('cfg').hidden=true;draw()};
+$('logoX').onclick=()=>{S.logo='';$('logo').value='';logoUI();store()};
+$('logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),m=await pic(u);URL.revokeObjectURL(u);if(!m)return;
+ const k=Math.min(1,600/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);S.logo=c.toDataURL('image/png');logoUI();store()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cfg').hidden)$('cfgOk').click()});
+
+// Último jogo do Vasco, vindo da ESPN pela nossa rota; se falhar, fica o GAME acima
+try{const q=await fetch('/api/jogo',{signal:AbortSignal.timeout(9000)});if(q.ok){const j=await q.json();if(j.gid&&j.squad){Object.assign(GAME,j);Object.assign(S,GAME)}}}catch{}
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.gid===GAME.gid)Object.assign(S,o)}catch{}
+draw();
+}</script></body></html>
