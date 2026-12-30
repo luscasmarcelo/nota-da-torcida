@@ -26,12 +26,12 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 #s0::before{content:"";position:absolute;left:50%;top:50%;width:250vmax;height:clamp(96px,17vh,150px);background:var(--w);transform:translate(-50%,-50%) rotate(-35deg)}
 #s0>*{position:relative;text-transform:uppercase}#s0 h1{font-size:clamp(36px,12.4vw,60px);white-space:nowrap}
 #cruz{align-self:center;width:min(52vw,30vh,260px);height:auto;fill:var(--r);stroke:var(--w);stroke-width:14;paint-order:stroke;stroke-linejoin:round}
-#s0 .b{max-width:420px;min-height:60px;font-size:20px}
+#start{width:100%;max-width:420px;display:grid;gap:10px}#s0 .b{min-height:60px;font-size:20px;text-transform:uppercase}#s0 #redo{min-height:48px;font-size:16px}
 </style>
 <main id="s0">
 <h1>Nota da torcida</h1>
 <svg id="cruz" viewBox="0 0 200 200" role="img" aria-label="Cruz de Malta"><path d="M91 91Q87 47 56 10H144Q113 47 109 91Q153 87 190 56V144Q153 113 109 109Q113 153 144 190H56Q87 153 91 109Q47 113 10 144V56Q47 87 91 91Z"/></svg>
-<button class="b red" id="go">Dar notas</button>
+<div id="start"><button class="b red" id="go">Dar notas</button><button class="b line" id="redo" hidden>Votar de novo</button></div>
 </main>
 
 <style>
@@ -147,7 +147,8 @@ Matheus Carvalho, Entrou no 2º tempo
 Pedro Emanuel, Técnico`};
 let S={step:0,i:0,n:{},best:null,worst:null,fmt:'post',logo:'',
  gid:GAME.gid,...GAME};
-let began=false,busy=false,seq=0;
+let began=false,busy=false,seq=0,saved=null;
+try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const P=()=>S.squad.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,18).map(l=>{const k=l.lastIndexOf(',');return k<0?{n:l,p:''}:{n:l.slice(0,k).trim(),p:l.slice(k+1).trim()}});
 const coach=p=>/t[eé]cnic/i.test(p.p);
@@ -155,11 +156,14 @@ const show=v=>v==null||v==='-'?'–':String(v);
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const title=()=>`${S.home} ${S.hg} x ${S.ag} ${S.away}`;
 
+// Tela em que a pessoa parou, deduzida do que ela já votou
+const resume=()=>{const k=Object.keys(S.n).length;return S.best!=null&&S.worst!=null?3:k&&k>=P().length?2:1};
+function home(){const r=resume();$('go').textContent=r===3?'Ver meu card':Object.keys(S.n).length?'Continuar':'Dar notas';$('redo').hidden=r!==3}
 function draw(){
- if(S.step===1&&!Object.keys(S.n).length&&!began)S.step=0;
- store();$('game').textContent=title();$('champ').textContent=S.comp;
+ if(S.step)store();else home();
+ $('game').textContent=title();$('champ').textContent=S.comp;
  for(const n of[0,1,2,3])$('s'+n).hidden=S.step!==n;$('top').hidden=!S.step;
- if(S.step===1)rate();else if(S.step===2)picks();else card();
+ if(S.step===1)rate();else if(S.step===2)picks();else if(S.step===3)card();
 }
 function go(n){began=true;S.step=n;draw();scrollTo(0,0)}
 function rate(){
@@ -185,7 +189,10 @@ function picks(){
  list('best','best','worst',-1);list('worst','worst','best',1);
  $('toS3').disabled=S.best==null||S.worst==null;
 }
-$('go').onclick=()=>go(1);
+$('go').onclick=()=>go(resume());
+// Dois toques para apagar as notas, para ninguém perder tudo sem querer
+let sure=0;$('redo').onclick=()=>{const b=$('redo');if(sure){clearTimeout(sure);sure=0;b.textContent='Votar de novo';clear();go(1)}
+ else{b.textContent='Apagar notas? Toque de novo';sure=setTimeout(()=>{sure=0;b.textContent='Votar de novo'},4000)}};
 $('toS1').onclick=()=>{S.i=0;go(1)};$('toS3').onclick=()=>go(3);$('again').onclick=()=>go(2);
 
 const pic=src=>new Promise(r=>{const m=new Image;m.onload=()=>r(m);m.onerror=()=>r(null);m.src=src});
@@ -259,6 +266,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cfg').hidden)$('cfgOk').
 
 // Último jogo do Vasco, vindo da ESPN pela nossa rota; se falhar, fica o GAME acima
 try{const q=await fetch('/api/jogo',{signal:AbortSignal.timeout(9000)});if(q.ok){const j=await q.json();if(j.gid&&j.squad){Object.assign(GAME,j);Object.assign(S,GAME)}}}catch{}
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.gid===GAME.gid)Object.assign(S,o)}catch{}
+// Abre sempre na capa, com as notas deste jogo guardadas
+if(saved&&saved.gid===GAME.gid){Object.assign(S,saved);S.step=began?resume():0}
 draw();
 }</script></body></html>
