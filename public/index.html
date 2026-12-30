@@ -127,18 +127,18 @@ FIELDS=['sponsor','home','away','hg','ag','comp'];
 $('body').setAttribute('d',BODY);$('sash').setAttribute('d',SASH);
 // Jogo aberto para votação: trocar gid a cada partida zera as notas de todos
 const GAME={gid:'2026-12-02-vitoria-b',home:'Vasco',away:'Vitória',hg:'3',ag:'0',comp:'Brasileirão 2026, 2 de dezembro',
- sponsor:'Sua marca aqui',page:'@VascainoOficial',site:'notadatorcida.com.br',
+ sponsor:'Sua marca aqui',page:'@VascainoOficial',site:'notadatorcida.com.br',form:'4-1-4-1',
  squad:`Léo Jardim, Goleiro
 Puma Rodríguez, Lateral-direito
 Gabriel Pereira, Zagueiro
 Robert Renan, Zagueiro
 Cuiabano, Lateral-esquerdo
-Lescano, Meio-campo
 Santiago Sosa, Volante
+Marino Hinestroza, Meio-campo
+Lescano, Meio-campo
 Thiago Mendes, Meio-campo
-Marino Hinestroza, Ponta-direita
+Brenner, Meio-campo
 Bruno Duarte, Atacante
-Brenner, Ponta-esquerda
 Loide Augusto, Entrou no 2º tempo
 Saldivia, Entrou no 2º tempo
 Andrey Fernandes, Entrou no 2º tempo
@@ -150,7 +150,11 @@ let S={step:0,i:0,n:{},best:null,worst:null,fmt:'post',logo:'',
 let began=false,busy=false,seq=0,saved=null;
 try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const P=()=>S.squad.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,18).map(l=>{const k=l.lastIndexOf(',');return k<0?{n:l,p:''}:{n:l.slice(0,k).trim(),p:l.slice(k+1).trim()}});
+const people=q=>q.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,18).map(l=>{const k=l.lastIndexOf(',');return k<0?{n:l,p:''}:{n:l.slice(0,k).trim(),p:l.slice(k+1).trim()}}),P=()=>people(S.squad);
+// Traz notas dadas em outra lista ligando pelo nome, porque a ordem dos jogadores pode mudar
+function adopt(o){const a=people(o.squad||''),b=P(),to=i=>{const k=a[i]?b.findIndex(q=>q.n===a[i].n):-1;return k<0?null:k},n={};
+ for(const i in o.n)if(to(i)!=null)n[to(i)]=o.n[i];
+ S.n=n;S.best=to(o.best);S.worst=to(o.worst);const k=b.findIndex((_,i)=>n[i]==null);S.i=k<0?b.length-1:k}
 const coach=p=>/t[eé]cnic/i.test(p.p);
 const show=v=>v==null||v==='-'?'–':String(v);
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -214,22 +218,26 @@ async function paint(){
  x.save();x.translate(726,top+18);x.scale(1.45,1.45);const b=new Path2D(BODY);x.fillStyle='#0b0b0b';x.fill(b);x.clip(b);x.fillStyle='#fff';x.fill(new Path2D(SASH));x.strokeStyle="#0b0b0b";x.lineWidth=5;x.stroke(b);x.restore();
  x.font=`800 124px ${D}`;x.textAlign='center';x.lineWidth=18;x.lineJoin='round';x.strokeStyle='#fff';x.strokeText(avg,871,top+206);x.fillStyle='#d3121f';x.fillText(avg,871,top+206);
  t('média do time',871,top+320,26,'#0b0b0b',{f:T,w:600,al:'center'});
- const sp=has?(story?150:124):0,end=story?H-230:H,bw=story?190:144,bwY=end-sp-bw;
+ const form=(S.form||'').split('-').map(Number),five=form.length>3,sp=has?(story?five?120:150:five?104:124):0,end=story?H-230:H,bw=story?five?150:190:five?124:144,bwY=end-sp-bw;
  {
   // linhas do campo: a lista vai da direita para a esquerda dentro de cada setor
-  const rows=[[],[],[],[]],bench=[];a.forEach((p,i)=>{const q={...p,i};if(coach(p)||/entrou|reserva/i.test(p.p))bench.push(q);else rows[/gol/i.test(p.p)?0:/lateral|zagueir/i.test(p.p)?1:/atac|ponta|centroav/i.test(p.p)?3:2].unshift(q)});
-  const tint=i=>i===S.best?'#f5c542':i===S.worst?'#d3121f':'#fff',n2=Math.ceil(bench.length/2),bh=bench.length?66+n2*(story?52:46)+14:0,F=hd,G=bwY-bh-hd,cx=W/2;
+  const rows=[[],[],[],[]],bench=[];if(S.form){rows.length=1;let i=0;[1,...form].forEach((c,r)=>{rows[r]=[];while(c--){rows[r].unshift({...a[i],i});i++}});a.forEach((p,i)=>i>10&&bench.push({...p,i}))}else a.forEach((p,i)=>{const q={...p,i};if(coach(p)||/entrou|reserva/i.test(p.p))bench.push(q);else rows[/gol/i.test(p.p)?0:/lateral|zagueir/i.test(p.p)?1:/atac|ponta|centroav/i.test(p.p)?3:2].unshift(q)});
+  const tint=i=>i===S.best?'#f5c542':i===S.worst?'#d3121f':'#fff',n2=Math.ceil(bench.length/2),lh=story?five?46:52:five?42:46,bh=bench.length?66+n2*lh+14:0,F=hd,G=bwY-bh-hd,cx=W/2;
   x.save();x.beginPath();x.rect(0,F,W,G);x.clip();
   for(let k=0;k<8;k++){x.fillStyle=k%2?'#17663a':'#1c7343';x.fillRect(0,F+k*G/8,W,G/8+1)}
+  const used=rows.map((_,k)=>k).reverse().filter(k=>rows[k].length),h=(G-34)/Math.max(used.length,1),k=Math.min(.56,(h-(five?36:44))/182),sh=new Path2D(BODY);
+  // as linhas do campo param em volta dos nomes, para não atrapalhar a leitura
+  x.beginPath();x.rect(0,F,W,G);x.font=`600 ${five?31:33}px ${D}`;
+  used.forEach((id,ri)=>{const w=(W-40)/rows[id].length;rows[id].forEach((p,c)=>{const l=Math.min(w-16,x.measureText(p.n).width)+20,Y=F+6+h*ri+(h-182*k-(five?32:38))/2+182*k;x.rect(20+w*(c+.5)-l/2,Y,l,40)})});x.clip('evenodd');
   x.strokeStyle='#5fa57e';x.lineWidth=3;x.strokeRect(24,F-40,W-48,G+24);x.beginPath();x.moveTo(24,F+G*.36);x.lineTo(W-24,F+G*.36);x.stroke();x.beginPath();x.arc(cx,F+G*.36,96,0,7);x.stroke();
   x.strokeRect(cx-250,F+G-16-G*.23,500,G*.23);x.beginPath();x.arc(cx,F+G-16-G*.23,64,Math.PI,0);x.stroke();x.restore();
-  const used=[3,2,1,0].filter(k=>rows[k].length),h=(G-34)/Math.max(used.length,1),k=Math.min(.56,(h-44)/182),sh=new Path2D(BODY);
-  used.forEach((id,ri)=>{const R=rows[id],w=(W-40)/R.length;R.forEach((p,c)=>{const X=20+w*(c+.5),Y=F+6+h*ri+(h-182*k-38)/2,col=tint(p.i);
+  used.forEach((id,ri)=>{const R=rows[id],w=(W-40)/R.length;R.forEach((p,c)=>{const X=20+w*(c+.5),Y=F+6+h*ri+(h-182*k-(five?32:38))/2,col=tint(p.i);
    x.save();x.translate(X-100*k,Y-14*k);x.scale(k,k);x.fillStyle=col;x.fill(sh);x.strokeStyle='#0b0b0b';x.lineWidth=5;x.stroke(sh);x.restore();
    t(show(S.n[p.i]),X,Y+118*k,92*k,p.i===S.worst?'#fff':'#0b0b0b',{al:'center',max:104*k});
-   t(p.n,X,Y+182*k+32,33,'#fff',{al:'center',w:600,max:w-16})})});
+   t(p.n,X,Y+182*k+(five?28:32),five?31:33,'#fff',{al:'center',w:600,max:w-16})})});
+  if(S.form)t(S.form,48,F+G-34,44,'#fff');
   if(bh){const Y=F+G;x.fillStyle='#0b0b0b';x.fillRect(0,Y,W,bh);t('Entraram durante o jogo',m,Y+44,28,'#a8a8a8',{f:T,w:600});
-   const cw=(W-2*m-48)/2,lh=story?52:46;bench.forEach((p,c)=>{const col=c<n2?0:1,X=m+col*(cw+48),b=Y+66+lh*(c%n2)+lh*.72;if(c%n2){x.fillStyle='#333';x.fillRect(X,Y+66+lh*(c%n2),cw,2)}
+   const cw=(W-2*m-48)/2;bench.forEach((p,c)=>{const col=c<n2?0:1,X=m+col*(cw+48),b=Y+66+lh*(c%n2)+lh*.72;if(c%n2){x.fillStyle='#333';x.fillRect(X,Y+66+lh*(c%n2),cw,2)}
     t(p.n+(coach(p)?' (técnico)':''),X,b,34,'#fff',{w:600,max:cw-70});t(show(S.n[p.i]),X+cw,b,40,p.i===S.best?'#f5c542':p.i===S.worst?'#ff5560':'#fff',{al:'right'})})}
  }
  [['Melhor em campo',S.best,'#fff','#0b0b0b'],['Pior em campo',S.worst,'#d3121f','#fff']].forEach(([l,i,bg,fg],k)=>{const X=k*W/2,p=a[i]||{n:'–'};x.fillStyle=bg;x.fillRect(X,bwY,W/2,bw);
@@ -265,8 +273,8 @@ $('logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cfg').hidden)$('cfgOk').click()});
 
 // Último jogo do Vasco, vindo da ESPN pela nossa rota; se falhar, fica o GAME acima
-try{const q=await fetch('/api/jogo',{signal:AbortSignal.timeout(9000)});if(q.ok){const j=await q.json();if(j.gid&&j.squad){Object.assign(GAME,j);Object.assign(S,GAME)}}}catch{}
+try{const q=await fetch('/api/jogo',{signal:AbortSignal.timeout(9000)});if(q.ok){const j=await q.json();if(j.gid&&j.squad){const old={...S};Object.assign(GAME,j,{form:j.form||''});Object.assign(S,GAME);if(began){adopt(old);S.step=Math.min(S.step,resume())}}}}catch{}
 // Abre sempre na capa, com as notas deste jogo guardadas
-if(saved&&saved.gid===GAME.gid){Object.assign(S,saved);S.step=began?resume():0}
+if(saved&&saved.gid===GAME.gid){adopt(saved);S.fmt=saved.fmt||S.fmt;S.logo=saved.logo||'';S.step=began?resume():0}
 draw();
 }</script></body></html>

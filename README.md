@@ -58,6 +58,7 @@ Para testar, abra `/api/jogo` no endereço publicado: devem aparecer o placar e 
 |---|---|
 | Técnico (a ESPN não informa) | `TECNICO`, em `api/jogo.js` |
 | Nome de um jogador | `APELIDOS`, em `api/jogo.js`, pelo código do jogador na ESPN |
+| Esquema tático desconhecido (o card usa um desenho simples) | `ESQUEMAS`, em `api/jogo.js` |
 | Patrocinador do card | `sponsor`, dentro de `GAME`, em `public/index.html` (vazio remove a faixa) |
 | Jogo mostrado se a ESPN falhar | `GAME`, em `public/index.html` |
 

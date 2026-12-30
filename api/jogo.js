@@ -35,6 +35,13 @@ export function posicao(p = {}) {
   return { setor: 2, lado, nome: 'Meio-campo' };
 }
 
+// Lugares da ESPN em cada esquema: da defesa ao ataque, da direita para a esquerda (o 1 é o goleiro)
+const ESQUEMAS = {
+  '4-1-4-1': [2, 5, 6, 3, 4, 7, 8, 10, 11, 9], '4-2-3-1': [2, 5, 6, 3, 8, 4, 7, 10, 11, 9],
+  '4-3-3': [2, 5, 6, 3, 7, 4, 8, 10, 9, 11], '4-4-2': [2, 5, 6, 3, 7, 4, 8, 11, 10, 9],
+  '4-3-2-1': [2, 5, 6, 3, 8, 4, 7, 10, 11, 9], '3-5-2': [6, 5, 4, 2, 7, 11, 8, 3, 10, 9],
+  '3-4-2-1': [6, 5, 4, 2, 7, 8, 3, 10, 11, 9],
+};
 const entrou = j => j.subbedIn === true || j.subbedIn?.didSub === true;
 const limpa = s => String(s || '').replace(/[,\n]/g, ' ').trim();
 
@@ -42,12 +49,14 @@ export function montar(evento, resumo) {
   const c = evento.competitions[0];
   const lado = l => c.competitors.find(t => t.homeAway === l);
   const casa = lado('home'), fora = lado('away');
-  const elenco = resumo.rosters?.find(r => String(r.team?.id) === TIME)?.roster || [];
+  const time11 = resumo.rosters?.find(r => String(r.team?.id) === TIME), elenco = time11?.roster || [];
   const nome = j => limpa(APELIDOS[j.athlete.id] || j.athlete.displayName);
   const titulares = elenco.filter(j => j.starter);
   if (titulares.length !== 11) return null; // escalação ainda incompleta
-  const linhas = titulares.map(j => ({ n: nome(j), ...posicao(j.position) }))
-    .sort((a, b) => a.setor - b.setor || a.lado - b.lado).map(j => `${j.n}, ${j.nome}`);
+  const lugares = titulares.map(j => +j.formationPlace), ordem = [1, ...(ESQUEMAS[time11.formation] || [])];
+  const esquema = ordem.length === 11 && ordem.every(l => lugares.includes(l)) ? time11.formation : '';
+  const linhas = titulares.map(j => ({ n: nome(j), ...posicao(j.position), o: ordem.indexOf(+j.formationPlace) }))
+    .sort((a, b) => esquema ? a.o - b.o : a.setor - b.setor || a.lado - b.lado).map(j => `${j.n}, ${j.nome}`);
   elenco.filter(j => !j.starter && entrou(j)).forEach(j => linhas.push(`${nome(j)}, Entrou no jogo`));
   if (TECNICO) linhas.push(`${TECNICO}, Técnico`);
   const d = new Date(evento.date), fmt = o => new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', ...o }).format(d);
@@ -56,7 +65,7 @@ export function montar(evento, resumo) {
   const camp = CAMPEONATOS[evento.league?.slug] || limpa(evento.league?.name) || 'Jogo';
   return {
     gid: `espn-${evento.id}`, home: time(casa), away: time(fora), hg: gols(casa), ag: gols(fora),
-    comp: `${camp} ${fmt({ year: 'numeric' })}, ${fmt({ day: 'numeric', month: 'long' })}`, squad: linhas.join('\n'),
+    comp: `${camp} ${fmt({ year: 'numeric' })}, ${fmt({ day: 'numeric', month: 'long' })}`, squad: linhas.join('\n'), form: esquema,
   };
 }
 
