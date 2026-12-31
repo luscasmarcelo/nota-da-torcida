@@ -88,6 +88,10 @@ header button{min-height:44px;padding:0 12px;font-weight:600;font-size:15px;text
 label{display:grid;gap:4px;font-weight:600;font-size:15px}
 input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8a8a8a;background:#fff;font-weight:400;font-size:16px}
 .hint{font-size:14px;color:var(--g)}
+#pop{position:fixed;inset:0;z-index:7;background:#000a;display:grid;place-items:center;padding:20px}
+#pop>div{width:100%;max-width:360px;background:#fff;border-radius:14px;padding:26px 20px 20px;text-align:center;display:grid;gap:10px;justify-items:center}
+#pop svg{width:60px;height:60px;padding:14px;border-radius:50%;background:var(--r);fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#pop h2{font-size:32px}#pop p{margin-bottom:8px}
 </style>
 <main id="s3" class="wrap" hidden>
 <div><h2>Seu card está pronto</h2><p id="by">Criado por <i class="fa-brands fa-x-twitter" role="img" aria-label="X"></i> @VascainoOficial</p></div>
@@ -101,6 +105,7 @@ input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8a
 <button class="b line" id="again">Mudar notas ou escolhas</button>
 </main>
 
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="popT" aria-describedby="popP" hidden><div><svg viewBox="0 0 24 24" aria-hidden="true"><path id="popI"/></svg><h2 id="popT"></h2><p id="popP"></p><button class="b red" id="popC">Copiar legenda</button><button class="b line" id="popX">Fechar</button></div></div>
 <style>
 #cfg{position:fixed;inset:0;background:#fff;overflow:auto;z-index:5}#cfg .wrap{display:grid;gap:14px}#cfg h2{font-size:34px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#logoP{max-height:60px;max-width:200px}
@@ -248,16 +253,27 @@ async function paint(){
  return c;
 }
 const cap=()=>{const a=P(),f=i=>a[i]?`${a[i].n} (${show(S.n[i])})`:'–';return`Minhas notas para ${title()}\n\nMelhor em campo: ${f(S.best)}\nPior em campo: ${f(S.worst)}\n\nConcorda? Dê a sua nota.${S.sponsor.trim()&&S.sponsor!=='Sua marca aqui'?`\n\nOferecimento: ${S.sponsor.trim()}`:''}`};
-let cv=null;
+let shot=null;
 async function card(){
  const q=++seq;$('fPost').className=S.fmt==='post'?'sel':'';$('fStory').className=S.fmt==='story'?'sel':'';
  $('x').href='https://x.com/intent/post?text='+encodeURIComponent(cap());
- const c=await paint();if(q!==seq)return;cv=c;$('card').className=S.fmt;$('card').src=c.toDataURL('image/png');
+ shot=null;const c=await paint();if(q!==seq)return;c.toBlob(b=>{if(q===seq)shot=b},'image/png');$('card').className=S.fmt;$('card').src=c.toDataURL('image/png');
 }
 $('fPost').onclick=()=>{S.fmt='post';draw()};$('fStory').onclick=()=>{S.fmt='story';draw()};
 const flash=(b,s)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=s;setTimeout(()=>b.textContent=o,2200)};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cap());flash($('copy'),'Legenda copiada')}catch{flash($('copy'),'Não deu para copiar')}};
-$('save').onclick=()=>cv&&cv.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=`nota-da-torcida-${S.fmt}.png`;l.click();setTimeout(()=>URL.revokeObjectURL(u),9000)},'image/png');
+const copy=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(cap());flash(b,'Legenda copiada')}catch{flash(b,'Não deu para copiar')}};
+$('copy').onclick=$('popC').onclick=copy;
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||/Mac/.test(ua)&&navigator.maxTouchPoints>1,inApp=/Twitter|Instagram|FBAN|FBAV|; wv\)/.test(ua);
+function pop(t,m,ok=true){$('popT').textContent=t;$('popP').textContent=m;$('popI').setAttribute('d',ok?'M4 12.5l5.5 5.5L20 7':'M12 4v10M12 19v.5');$('pop').hidden=false;$('popX').focus()}
+const popClose=()=>{$('pop').hidden=true;$('save').focus()};
+$('popX').onclick=popClose;$('pop').onclick=e=>{if(e.target===$('pop'))popClose()};
+// O navegador não conta ao site onde o arquivo ficou: o aviso diz onde procurar em cada aparelho
+$('save').onclick=async()=>{
+ if(!shot)return;const name=`nota-da-torcida-${S.fmt}.png`;
+ if(inApp)return pop('Segure o dedo na imagem','Aqui o download pode não funcionar. Feche este aviso, segure o dedo no card e escolha salvar.',false);
+ if(ios)try{const files=[new File([shot],name,{type:'image/png'})];if(navigator.canShare?.({files})){await navigator.share({files});return pop('Tudo certo!','Se você tocou em Salvar Imagem, o card está no app Fotos.')}}catch(e){if(e.name==='AbortError')return}
+ const u=URL.createObjectURL(shot),l=document.createElement('a');l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),9000);
+ pop('Card baixado!',ios?'Procure no app Arquivos, na pasta Downloads.':/Android/.test(ua)?'Procure na galeria ou na pasta Downloads.':'Procure na pasta Downloads.')};
 
 function logoUI(){$('logoP').hidden=$('logoX').hidden=!S.logo;if(S.logo)$('logoP').src=S.logo}
 function openCfg(){for(const f of FIELDS)$(f).value=S[f];$('squad').value=S.squad;logoUI();$('cfg').hidden=false;$('sponsor').focus({preventScroll:true})}
@@ -270,7 +286,7 @@ $('reset').onclick=()=>{clear();$('cfg').hidden=true;draw()};
 $('logoX').onclick=()=>{S.logo='';$('logo').value='';logoUI();store()};
 $('logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f),m=await pic(u);URL.revokeObjectURL(u);if(!m)return;
  const k=Math.min(1,600/Math.max(m.width,m.height)),c=document.createElement('canvas');c.width=m.width*k;c.height=m.height*k;c.getContext('2d').drawImage(m,0,0,c.width,c.height);S.logo=c.toDataURL('image/png');logoUI();store()};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cfg').hidden)$('cfgOk').click()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('pop').hidden)popClose();else if(!$('cfg').hidden)$('cfgOk').click()});
 
 // Último jogo do Vasco, vindo da ESPN pela nossa rota; se falhar, fica o GAME acima
 try{const q=await fetch('/api/jogo',{signal:AbortSignal.timeout(9000)});if(q.ok){const j=await q.json();if(j.gid&&j.squad){const old={...S};Object.assign(GAME,j,{form:j.form||''});Object.assign(S,GAME);if(began){adopt(old);S.step=Math.min(S.step,resume())}}}}catch{}
