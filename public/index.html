@@ -101,7 +101,7 @@ input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8a
 <p class="hint">Para salvar na galeria, segure o dedo na imagem.</p>
 <button class="b" id="copy">Copiar legenda</button>
 <a class="b line" id="x" target="_blank" rel="noopener">Abrir o X com a legenda</a>
-<p class="hint">O X não recebe a imagem pelo link: salve o card e anexe no post.</p>
+<p class="hint" id="xHint">O X não recebe a imagem pelo link: salve o card e anexe no post.</p>
 <button class="b line" id="again">Mudar notas ou escolhas</button>
 </main>
 
@@ -256,6 +256,7 @@ const cap=()=>{const a=P(),f=i=>a[i]?`${a[i].n} (${show(S.n[i])})`:'–';return`
 let shot=null;
 async function card(){
  const q=++seq;$('fPost').className=S.fmt==='post'?'sel':'';$('fStory').className=S.fmt==='story'?'sel':'';
+ for(const i of['copy','x','xHint','popC'])$(i).hidden=S.fmt==='story'; // Story não tem legenda
  $('x').href='https://x.com/intent/post?text='+encodeURIComponent(cap());
  shot=null;const c=await paint();if(q!==seq)return;c.toBlob(b=>{if(q===seq)shot=b},'image/png');$('card').className=S.fmt;$('card').src=c.toDataURL('image/png');
 }
