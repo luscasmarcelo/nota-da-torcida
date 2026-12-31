@@ -166,7 +166,7 @@ function home(){const r=resume();$('go').textContent=r===3?'Ver meu card':Object
 function draw(){
  if(S.step)store();else home();
  $('game').textContent=title();$('champ').textContent=S.comp;
- for(const n of[0,1,2,3])$('s'+n).hidden=S.step!==n;$('top').hidden=!S.step;
+ for(const n of[0,1,2,3])$('s'+n).hidden=S.step!==n;$('top').hidden=!S.step||S.step===3;
  if(S.step===1)rate();else if(S.step===2)picks();else if(S.step===3)card();
 }
 function go(n){began=true;S.step=n;draw();scrollTo(0,0)}
