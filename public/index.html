@@ -71,7 +71,7 @@ header button{min-height:44px;padding:0 12px;font-weight:600;font-size:15px;text
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .pick button{min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;text-align:left;line-height:1.15;box-shadow:inset 0 0 0 1px #aaa}
 .pick b{font:800 24px var(--d)}.pick button:disabled{opacity:.35}
-#best .sel{background:var(--k);color:#fff}#worst .sel{background:var(--r);color:#fff}
+#best .sel{background:#f5c542}#worst .sel{background:var(--r);color:#fff}
 .bar{position:sticky;bottom:0;background:var(--w);padding:12px 0;margin-top:20px;display:flex;gap:8px}.bar .line{flex:0 0 38%}
 </style>
 <main id="s2" class="wrap" hidden>
@@ -245,7 +245,7 @@ async function paint(){
    const cw=(W-2*m-48)/2;bench.forEach((p,c)=>{const col=c<n2?0:1,X=m+col*(cw+48),b=Y+66+lh*(c%n2)+lh*.72;if(c%n2){x.fillStyle='#333';x.fillRect(X,Y+66+lh*(c%n2),cw,2)}
     t(p.n+(coach(p)?' (técnico)':''),X,b,34,'#fff',{w:600,max:cw-70});t(show(S.n[p.i]),X+cw,b,40,p.i===S.best?'#f5c542':p.i===S.worst?'#ff5560':'#fff',{al:'right'})})}
  }
- [['Melhor em campo',S.best,'#fff','#0b0b0b'],['Pior em campo',S.worst,'#d3121f','#fff']].forEach(([l,i,bg,fg],k)=>{const X=k*W/2,p=a[i]||{n:'–'};x.fillStyle=bg;x.fillRect(X,bwY,W/2,bw);
+ [['Melhor em campo',S.best,'#f5c542','#0b0b0b'],['Pior em campo',S.worst,'#d3121f','#fff']].forEach(([l,i,bg,fg],k)=>{const X=k*W/2,p=a[i]||{n:'–'};x.fillStyle=bg;x.fillRect(X,bwY,W/2,bw);
   const cy=bwY+bw/2;t(l,X+m*(k?.6:1),cy-26,30,fg,{f:T,w:600,max:330});t(p.n,X+m*(k?.6:1),cy+42,62,fg,{max:330});t(show(S.n[i]),X+W/2-(k?m:36),cy+42,112,fg,{al:'right',max:120})});
  if(has){const y=end-sp,cy=y+sp/2;x.fillStyle='#0b0b0b';x.fillRect(0,y,W,sp);
   if(logo){t('Oferecimento',m,cy+11,32,'#c9c9c9',{f:T,w:400});const k=Math.min(480/logo.width,(sp-44)/logo.height),w=logo.width*k,h=logo.height*k;x.fillStyle='#fff';x.fillRect(W-m-w-28,cy-h/2-10,w+28,h+20);x.drawImage(logo,W-m-w-14,cy-h/2,w,h)}
