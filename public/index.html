@@ -94,7 +94,7 @@ input,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid #8a
 #pop h2{font-size:32px}#pop p{margin-bottom:8px}
 </style>
 <main id="s3" class="wrap" hidden>
-<div><h2>Seu card está pronto</h2></div>
+<div><h2>Seu card está pronto!</h2></div>
 <div class="seg"><button id="fPost">Formato X</button><button id="fStory">Formato Story</button></div>
 <img id="card" alt="Card com as suas notas">
 <button class="b red" id="save">Salvar meu card</button>
@@ -252,7 +252,7 @@ async function paint(){
   else{t('Oferecimento',m,cy+11,32,'#c9c9c9',{f:T,w:400});t(S.sponsor.trim(),W-m,cy+20,60,'#fff',{al:'right',max:680})}}
  return c;
 }
-const cap=()=>{const a=P(),f=i=>a[i]?`${a[i].n} (${show(S.n[i])})`:'–';return`Minhas notas para ${title()}\n\nMelhor em campo: ${f(S.best)}\nPior em campo: ${f(S.worst)}\n\nConcorda? Dê a sua nota.${S.sponsor.trim()&&S.sponsor!=='Sua marca aqui'?`\n\nOferecimento: ${S.sponsor.trim()}`:''}`};
+const cap=()=>{const a=P(),f=i=>a[i]?`${a[i].n} (${show(S.n[i])})`:'–';return`Minhas notas para ${title()}\n\nMelhor em campo: ${f(S.best)}\nPior em campo: ${f(S.worst)}${S.sponsor.trim()&&S.sponsor!=='Sua marca aqui'?`\n\nOferecimento: ${S.sponsor.trim()}`:''}`};
 let shot=null;
 async function card(){
  const q=++seq;$('fPost').className=S.fmt==='post'?'sel':'';$('fStory').className=S.fmt==='story'?'sel':'';
